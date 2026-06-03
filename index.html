@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereal Studio - Aesthetic Portfolio Gallery</title>
+    <style>
+        /* --- Design Tokens & Variables (Sophisticated Blush & Light Pink Theme) --- */
+        :root {
+            --bg-primary: #fdf5f4;     /* Soft, professional light pink base */
+            --bg-surface: #f9ecea;     /* Deeper blush pink for navigation/inputs */
+            --bg-card: #ffffff;        /* Pure white cards for crisp item presentation */
+            --text-primary: #2b2322;   /* Dark warm charcoal for soft contrast typography */
+            --text-secondary: #706260; /* Muted taupe-pink for secondary details */
+            --accent: #d28c83;         /* Premium dusty rose gold accent */
+            --border-color: #f1dbd8;   /* Clean pastel-pink borders */
+            --backdrop: rgba(253, 245, 244, 0.98);
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- Reset & Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+            padding-bottom: 5rem;
+        }
+
+        /* --- Navbar & Utilities --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.8rem 5%;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-card);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .gallery-badge {
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* --- Updated Immersive Hero Header with Background Image Overlay --- */
+        header {
+            text-align: center;
+            max-width: 100%; /* Spans full window width for the background canvas */
+            margin: 0; 
+            padding: 6rem 1rem 5rem 1rem;
+            
+            /* High-end linear tint overlay mixed over a cinematic nature background asset */
+            background: linear-gradient(
+                to bottom, 
+                rgba(253, 245, 244, 0.82), 
+                rgba(253, 245, 244, 0.94)
+            ), 
+            url('https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1600&q=80');
+            
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Creates a premium parallax scrolling effect */
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* --- Controls (Search & Tabs) --- */
+        .controls-container {
+            max-width: 1200px;
+            margin: 3rem auto 3rem auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 0.8rem 1.4rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(210, 140, 131, 0.05);
+            transition: var(--transition-smooth);
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(210, 140, 131, 0.15);
+        }
+
+        .tabs-wrapper {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            width: 100%;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.6rem 1.4rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.6rem;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        /* --- Masonry Column Layout --- */
+        .gallery-wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .gallery-grid {
+            column-count: 4;
+            column-gap: 1.5rem;
+        }
+
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            position: relative;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(210, 140, 131, 0.06);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .gallery-item.hide {
+            display: none;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: var(--transition-smooth);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.04);
+        }
+
+        /* --- Hover Overlay Info --- */
+        .item-info {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(43, 35, 34, 0.85) 0%, rgba(43, 35, 34, 0.2) 60%, rgba(0,0,0,0) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .item-info {
+            opacity: 1;
+        }
+
+        .item-info h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            transform: translateY(10px);
+            transition: var(--transition-smooth);
+        }
+
+        .item-info span {
+            color: #f1dbd8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transform: translateY(10px);
+            transition: var(--transition-smooth);
+            transition-delay: 0.05s;
+        }
+
+        .gallery-item:hover .item-info h3,
+        .gallery-item:hover .item-info span {
+            transform: translateY(0);
+        }
+
+        /* --- Premium Lightbox View --- */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background-color: var(--backdrop);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 2rem 0;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Lightbox Top Header (Android Style) */
+        .lightbox-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2.5rem;
+            z-index: 2010;
+        }
+
+        .lightbox-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+        }
+
+        .lightbox-wrapper {
+            position: relative;
+            max-width: 85%;
+            max-height: 65vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .lightbox-wrapper img {
+            max-width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(43, 35, 34, 0.12);
+            transform: scale(0.97);
+            transition: var(--transition-smooth);
+        }
+
+        .lightbox.active .lightbox-wrapper img {
+            transform: scale(1);
+        }
+
+        /* --- Android Gallery Options Panel --- */
+        .android-gallery-options {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            background: var(--bg-card);
+            padding: 1rem 2.5rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(43, 35, 34, 0.08);
+            margin-bottom: 1rem;
+            z-index: 2010;
+        }
+
+        .option-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: var(--transition-smooth);
+            min-width: 50px;
+        }
+
+        .option-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: var(--transition-smooth);
+        }
+
+        .option-btn:hover {
+            color: var(--accent);
+        }
+
+        /* Favorite state active toggle style */
+        .option-btn.favorited {
+            color: #e74c3c;
+        }
+        .option-btn.favorited svg {
+            fill: #e74c3c;
+            stroke: #e74c3c;
+        }
+
+        /* --- Interface Navigation Controls --- */
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 2.2rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .close-btn:hover { opacity: 1; color: var(--accent); }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(210, 140, 131, 0.1);
+            transition: var(--transition-smooth);
+            user-select: none;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .prev-btn { left: -4rem; }
+        .next-btn { right: -4rem; }
+
+        /* --- Responsive Viewports --- */
+        @media (max-width: 1200px) {
+            .gallery-grid { column-count: 3; }
+            .prev-btn { left: 1rem; }
+            .next-btn { right: 1rem; }
+        }
+        @media (max-width: 900px) {
+            .gallery-grid { column-count: 2; }
+            .lightbox-wrapper { max-width: 95%; }
+            .prev-btn { left: 0.5rem; }
+            .next-btn { right: 0.5rem; }
+            header { background-attachment: scroll; /* Disables heavy parallax logic elements on tablet devices */ }
+        }
+        @media (max-width: 600px) {
+            .gallery-grid { column-count: 1; }
+            nav { padding: 1.2rem 1.5rem; }
+            .controls-container { padding: 0 1rem; }
+            .android-gallery-options { gap: 1rem; padding: 0.8rem 1.5rem; width: 90%; overflow-x: auto; }
+            .nav-btn { display: none; } /* Rely on touch gestures on small smartphone screens */
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Ethereal.Studio</div>
+        <div class="gallery-badge">Edition 2026</div>
+    </nav>
+
+    <header>
+        <h1>Natural Harmony</h1>
+        <p>A curated archive blending elegant fauna, tranquil landscape geometry, and calm minimalist aesthetics.</p>
+    </header>
+
+    <section class="controls-container">
+        <div class="search-wrapper">
+            <input type="text" class="search-bar" id="searchBar" placeholder="Search (e.g. swan, fox, concrete)...">
+        </div>
+
+        <div class="tabs-wrapper">
+            <button class="tab-btn active" data-filter="all">All Archive</button>
+            <button class="tab-btn" data-filter="animals">Animals</button>
+            <button class="tab-btn" data-filter="birds">Birds</button>
+            <button class="tab-btn" data-filter="nature">Nature & Space</button>
+            <button class="tab-btn" data-filter="architecture">Architecture</button>
+        </div>
+    </section>
+
+    <main class="gallery-wrap">
+        <div class="gallery-grid" id="galleryGrid">
+            
+            <div class="gallery-item" data-category="birds" data-tags="swan white bird lake water elegant grace">
+                <img src="https://images.unsplash.com/photo-1511823794984-b87716139b88?auto=format&fit=crop&w=600&q=80" alt="Misty Swan Portrait">
+                <div class="item-info">
+                    <h3>Grace on Water</h3>
+                    <span>Birds</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="animals" data-tags="deer stag forest wildlife fog nature winter">
+                <img src="https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&w=600&q=80" alt="Stag in Winter Woods">
+                <div class="item-info">
+                    <h3>The Silent King</h3>
+                    <span>Animals</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="architecture" data-tags="concrete brutalist structure lines modern">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" alt="Brutalist Concrete Frame">
+                <div class="item-info">
+                    <h3>Concrete Monolith</h3>
+                    <span>Architecture</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="birds" data-tags="flamingo pink bird tropical water exotic">
+                <img src="https://images.unsplash.com/photo-1528150216401-52484f561d43?auto=format&fit=crop&w=600&q=80" alt="Pink Flamingo Silhouette">
+                <div class="item-info">
+                    <h3>Blush Plumage</h3>
+                    <span>Birds</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="nature" data-tags="ocean sea wave water moody minimal blue">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" alt="Deep Atlantic Rollers">
+                <div class="item-info">
+                    <h3>Crashing Horizon</h3>
+                    <span>Nature & Space</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="animals" data-tags="highland cow cattle animal fluffy rustic fields">
+                <img src="https://images.unsplash.com/photo-1551884831-bbf3cdc67377?auto=format&fit=crop&w=600&q=80" alt="Highland Cow Profile">
+                <div class="item-info">
+                    <h3>Textured Earth</h3>
+                    <span>Animals</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="architecture" data-tags="glass curves metal geometry facade shadow">
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" alt="Glass Tower Reflection Structure">
+                <div class="item-info">
+                    <h3>Structural Refraction</h3>
+                    <span>Architecture</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="birds" data-tags="heron egret bird wildlife wetlands swamp portrait">
+                <img src="https://images.unsplash.com/photo-1539664030485-a936c7d29fc2?auto=format&fit=crop&w=600&q=80" alt="Stately White Egret">
+                <div class="item-info">
+                    <h3>Patient Watching</h3>
+                    <span>Birds</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="nature" data-tags="mist forest woods trees dark green foliage pines">
+                <img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=600&q=80" alt="Overcast Pine Canopy">
+                <div class="item-info">
+                    <h3>Silent Woodlands</h3>
+                    <span>Nature & Space</span>
+                </div>
+            </div>
+
+            <div class="gallery-item" data-category="animals" data-tags="fox red wild predator snow winter sitting">
+                <img src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=600&q=80" alt="Red Fox Seated Portrait">
+                <div class="item-info">
+                    <h3>Crimson Spark</h3>
+                    <span>Animals</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="lightbox" id="lightbox">
+        
+        <div class="lightbox-header">
+            <div class="lightbox-title" id="lightboxTitle">Image Details</div>
+            <button class="close-btn" id="closeBtn" aria-label="Close Lightbox">&times;</button>
+        </div>
+
+        <div class="lightbox-wrapper">
+            <button class="nav-btn prev-btn" id="prevBtn">&#10094;</button>
+            <img src="" alt="" id="lightboxImg">
+            <button class="nav-btn next-btn" id="nextBtn">&#10095;</button>
+        </div>
+
+        <div class="android-gallery-options">
+            <button class="option-btn" id="optShare">
+                <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+                Share
+            </button>
+            <button class="option-btn" id="optFavorite">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Favorite
+            </button>
+            <button class="option-btn" id="optEdit">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Edit
+            </button>
+            <button class="option-btn" id="optInfo">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Info
+            </button>
+            <button class="option-btn" id="optDelete" style="color: #e74c3c;">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Delete
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const searchBar = document.getElementById('searchBar');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxTitle = document.getElementById('lightboxTitle');
+        const closeBtn = document.getElementById('closeBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // Android Option Action Buttons
+        const optShare = document.getElementById('optShare');
+        const optFavorite = document.getElementById('optFavorite');
+        const optEdit = document.getElementById('optEdit');
+        const optInfo = document.getElementById('optInfo');
+        const optDelete = document.getElementById('optDelete');
+
+        let activeItems = [...galleryItems]; 
+        let currentIndex = 0;
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        /* --- Unified Live Search & Categorization Engine --- */
+        function filterGallery() {
+            activeItems = [];
+            galleryItems.forEach(item => {
+                const category = item.getAttribute('data-category');
+                const searchTags = item.getAttribute('data-tags').toLowerCase();
+                const titleText = item.querySelector('h3').textContent.toLowerCase();
+                
+                const matchesTab = (currentFilter === 'all' || category === currentFilter);
+                const matchesSearch = (searchTags.includes(searchQuery) || titleText.includes(searchQuery));
+
+                if (matchesTab && matchesSearch) {
+                    item.classList.remove('hide');
+                    activeItems.push(item);
+                } else {
+                    item.classList.add('hide');
+                }
+            });
+        }
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelector('.tab-btn.active').classList.remove('active');
+                button.classList.add('active');
+                currentFilter = button.getAttribute('data-filter');
+                filterGallery();
+            });
+        });
+
+        searchBar.addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            filterGallery();
+        });
+
+        /* --- Lightbox Functionality --- */
+        function displayLightbox(index) {
+            if (activeItems.length === 0) return;
+            currentIndex = index;
+            
+            if (currentIndex >= activeItems.length) currentIndex = 0;
+            if (currentIndex < 0) currentIndex = activeItems.length - 1;
+
+            const selectedItem = activeItems[currentIndex];
+            const targetImage = selectedItem.querySelector('img');
+            const targetTitle = selectedItem.querySelector('h3').textContent;
+
+            lightboxImg.src = targetImage.src.replace('&w=600', '&w=1200');
+            lightboxImg.alt = targetImage.alt;
+            lightboxTitle.textContent = targetTitle;
+
+            // Maintain favorite toggle state indicator across panels
+            if (selectedItem.classList.contains('is-favorite')) {
+                optFavorite.classList.add('favorited');
+            } else {
+                optFavorite.classList.remove('favorited');
+            }
+
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function shutdownLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const activeIdx = activeItems.indexOf(item);
+                if (activeIdx !== -1) displayLightbox(activeIdx);
+            });
+        });
+
+        closeBtn.addEventListener('click', shutdownLightbox);
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); displayLightbox(currentIndex + 1); });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); displayLightbox(currentIndex - 1); });
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) shutdownLightbox();
+        });
+
+        /* --- Android Native Gallery Mock Triggers --- */
+        optShare.addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({
+                    title: lightboxTitle.textContent,
+                    url: lightboxImg.src
+                }).catch(console.error);
+            } else {
+                alert(`🌐 System Share Link copied to clipboard:\n${lightboxImg.src}`);
+            }
+        });
+
+        optFavorite.addEventListener('click', () => {
+            const currentItem = activeItems[currentIndex];
+            currentItem.classList.toggle('is-favorite');
+            optFavorite.classList.toggle('favorited');
+        });
+
+        optEdit.addEventListener('click', () => {
+            alert(`🎨 Android Canvas Editor Tool initializing for: "${lightboxTitle.textContent}"`);
+        });
+
+        optInfo.addEventListener('click', () => {
+            const currentItem = activeItems[currentIndex];
+            alert(`ℹ️ IMAGE SPECIFICATIONS\nTitle: ${lightboxTitle.textContent}\nCategory Portfolio: ${currentItem.getAttribute('data-category').toUpperCase()}\nStream Pipeline: 1200px High-Fidelity CDN Link`);
+        });
+
+        optDelete.addEventListener('click', () => {
+            if(confirm(`🗑️ Permanently remove this work from your active display grid?`)) {
+                const itemToDelete = activeItems[currentIndex];
+                itemToDelete.remove(); // Drops the container node out of view
+                shutdownLightbox();
+                filterGallery(); // Syncs array indexing gracefully
+            }
+        });
+
+        // Universal Hardware Hotkey Navigation Bindings
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') shutdownLightbox();
+            if (e.key === 'ArrowRight') displayLightbox(currentIndex + 1);
+            if (e.key === 'ArrowLeft') displayLightbox(currentIndex - 1);
+        });
+    </script>
+</body>
+</html>
